@@ -1,0 +1,7 @@
+{
+  "name": "Projeto-loja-IOS",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
