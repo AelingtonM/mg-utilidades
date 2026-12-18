@@ -8,7 +8,7 @@
   "start_url": "./",
   "icons": [
     {
-      "src": "assets/icon-mg.png",
+      "src": "/assets/logo-mg.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
