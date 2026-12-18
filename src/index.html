@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>Ionic App</title>
+    <title>M&G</title>
 
     <base href="/" />
 
@@ -13,15 +13,22 @@
     />
     <meta name="format-detection" content="telephone=no" />
     <meta name="msapplication-tap-highlight" content="no" />
+    <meta name="theme-color" content="#000000" />
 
-    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <link rel="icon" type="image/png" href="assets/icon-mg.png" />
 
-    <!-- add to homescreen for ios -->
+    <!-- Configurações para virar app no iPhone (iOS) -->
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="M&G" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <link rel="apple-touch-icon" href="assets/icon-mg.png" />
+
+    <link rel="manifest" href="manifest.webmanifest" />
   </head>
 
   <body>
     <app-root></app-root>
+    <noscript>Ative o JavaScript para continuar usando este aplicativo.</noscript>
   </body>
 </html>
