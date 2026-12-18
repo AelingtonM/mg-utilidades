@@ -1,0 +1,203 @@
+.boas-vindas {
+  text-align: center;
+  padding: 20px 0 12px;
+
+  .logo-marca {
+    width: 84px;
+    height: 84px;
+    border-radius: 18px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  h1 {
+    margin: 12px 0 4px;
+    font-size: 21px;
+    font-weight: 700;
+    color: #1f2022;
+  }
+
+  p {
+    margin: 0;
+    color: #4b5563;
+    font-size: 14px;
+  }
+}
+
+ion-card {
+  margin: 12px 0;
+  border-radius: 12px;
+}
+
+.card-principal {
+  background: #ffffff;
+  border: 1px solid var(--app-border-color);
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  margin-bottom: 12px;
+
+  .rotulo {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+  }
+
+  .valor-destaque {
+    display: block;
+    margin: 6px 0 4px;
+    font-size: 32px;
+    font-weight: 800;
+    color: #15803d;
+
+    &.negativo {
+      color: #dc2626;
+    }
+  }
+
+  .subtitulo {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+}
+
+.grade-resumo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-mini {
+  background: #ffffff;
+  border: 1px solid var(--app-border-color);
+  border-radius: 14px;
+  padding: 14px;
+
+  &.clicavel {
+    cursor: pointer;
+
+    &:active {
+      opacity: 0.82;
+    }
+  }
+
+  .topo-mini {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+
+    ion-icon {
+      font-size: 15px;
+      color: #6b7280;
+    }
+  }
+
+  .rotulo {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #6b7280;
+  }
+
+  .valor-mini {
+    display: block;
+    margin: 6px 0 2px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2022;
+  }
+
+  .subtitulo {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+}
+
+.btn-funcionarios {
+  margin: 0;
+  font-weight: 600;
+}
+
+.estado-vazio {
+  background: #ffffff;
+  border: 1px dashed var(--app-border-color);
+  border-radius: 14px;
+  padding: 36px 20px;
+  text-align: center;
+  margin-top: 24px;
+
+  ion-icon {
+    font-size: 42px;
+    color: #9ca3af;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1f2022;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7280;
+  }
+}
+
+.lista-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--app-border-color);
+  padding: 0;
+  margin-bottom: 14px;
+
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2022;
+  }
+
+  p {
+    font-size: 12px;
+    color: #6b7280;
+  }
+}
+
+.valor-vale {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2022;
+}
+
+.resumo-total-vales {
+  background: #ffffff;
+  border: 1px solid var(--app-border-color);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+  }
+
+  strong {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1f2022;
+  }
+}

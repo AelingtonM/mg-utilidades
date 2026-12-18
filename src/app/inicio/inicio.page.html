@@ -1,0 +1,148 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Início</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="boas-vindas">
+    <img src="assets/logo-mg.png" alt="MG Utilidades" class="logo-marca" />
+    <h1>Controle de Funcionários</h1>
+    <p>MG Utilidades • Unidade Guaxupé</p>
+  </div>
+
+  <ion-card>
+    <ion-item button detail="true" lines="none" (click)="irPara('/tabs/funcionarios')">
+      <ion-icon slot="start" name="people-outline" color="primary"></ion-icon>
+      <ion-label>
+        <h2>Funcionários</h2>
+        <p>Cadastrar, lançar diárias, horas, vales e pagamentos</p>
+      </ion-label>
+    </ion-item>
+  </ion-card>
+
+  <ion-card>
+    <ion-item button detail="true" lines="none" (click)="irPara('/tabs/historico')">
+      <ion-icon slot="start" name="receipt-outline" color="primary"></ion-icon>
+      <ion-label>
+        <h2>Histórico</h2>
+        <p>Ver pagamentos fechados e comprovantes</p>
+      </ion-label>
+    </ion-item>
+  </ion-card>
+
+  <ion-card>
+    <ion-item button detail="true" lines="none" (click)="abrirModalResumo()">
+      <ion-icon slot="start" name="stats-chart-outline" color="primary"></ion-icon>
+      <ion-label>
+        <h2>Resumo</h2>
+        <p>Total a pagar e vales em aberto</p>
+      </ion-label>
+    </ion-item>
+  </ion-card>
+
+  <!-- Modal único: alterna entre Resumo e Vales em aberto -->
+  <ion-modal [isOpen]="modalResumoAberto" (didDismiss)="fecharModalResumo()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          @if (telaResumo === 'vales') {
+            <ion-buttons slot="start">
+              <ion-button (click)="voltarParaResumo()">
+                <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+              </ion-button>
+            </ion-buttons>
+          }
+
+          <ion-title>
+            {{ telaResumo === 'geral' ? 'Resumo' : 'Vales em aberto' }}
+          </ion-title>
+
+          <ion-buttons slot="end">
+            <ion-button (click)="fecharModalResumo()">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        @if (telaResumo === 'geral') {
+          <div class="card-principal">
+            <span class="rotulo">Total líquido a pagar</span>
+            <strong
+              class="valor-destaque"
+              [class.negativo]="totalLiquidoAberto < 0"
+            >
+              {{ formatarMoeda(totalLiquidoAberto) }}
+            </strong>
+            <p class="subtitulo">Soma dos lançamentos em aberto</p>
+          </div>
+
+          <div class="grade-resumo">
+            <div class="card-mini clicavel" (click)="irPara('/tabs/funcionarios')">
+              <span class="rotulo">Em aberto</span>
+              <strong class="valor-mini">
+                {{ funcionariosComPendencia }} de {{ totalFuncionarios }}
+              </strong>
+              <p class="subtitulo">funcionários</p>
+            </div>
+
+            <div class="card-mini clicavel" (click)="abrirVales()">
+              <div class="topo-mini">
+                <span class="rotulo">Vales em aberto</span>
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </div>
+              <strong class="valor-mini">{{ valesAbertos.length }}</strong>
+              <p class="subtitulo">
+                {{ valesAbertos.length === 1 ? 'registro • ver' : 'registros • ver' }}
+              </p>
+            </div>
+          </div>
+
+          <ion-button
+            expand="block"
+            color="primary"
+            class="btn-funcionarios"
+            (click)="irPara('/tabs/funcionarios')"
+          >
+            <ion-icon slot="start" name="people-outline"></ion-icon>
+            Ver funcionários
+          </ion-button>
+        } @else {
+          @if (valesAbertos.length === 0) {
+            <div class="estado-vazio">
+              <ion-icon name="cash-outline"></ion-icon>
+              <h2>Nenhum vale em aberto</h2>
+              <p>Não há adiantamentos pendentes de fechamento no momento.</p>
+            </div>
+          } @else {
+            <ion-list lines="full" class="lista-card">
+              @for (vale of valesAbertos; track vale.id) {
+                <ion-item>
+                  <ion-icon
+                    slot="start"
+                    name="cash-outline"
+                    color="danger"
+                  ></ion-icon>
+                  <ion-label>
+                    <h2>{{ vale.funcionario_nome }}</h2>
+                    <p>{{ vale.descricao }} • {{ formatarData(vale.data) }}</p>
+                  </ion-label>
+                  <ion-note slot="end" class="valor-vale">
+                    {{ formatarMoeda(vale.valor) }}
+                  </ion-note>
+                </ion-item>
+              }
+            </ion-list>
+
+            <div class="resumo-total-vales">
+              <span>Total em vales abertos</span>
+              <strong>{{ formatarMoeda(totalValesAbertos) }}</strong>
+            </div>
+          }
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

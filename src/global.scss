@@ -34,4 +34,43 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+//@import '@ionic/angular/css/palettes/dark.system.css'; 
+
+ion-alert .alert-wrapper {
+  background: #ffffff !important;
+  border-radius: 16px !important;
+}
+
+ion-alert .alert-title {
+  color: #1f2022 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+ion-alert .alert-message {
+  color: #1f2022 !important;
+  white-space: pre-line !important;
+  line-height: 1.6 !important;
+  font-size: 14px !important;
+}
+
+ion-alert .alert-input {
+  color: #1f2022 !important;
+  font-size: 14px !important;
+  border-bottom: 1px solid #94a3b8 !important;
+  padding-bottom: 6px !important;
+}
+
+ion-alert .alert-input::placeholder {
+  color: #6b7280 !important;
+  opacity: 1 !important;
+}
+
+ion-alert button.btn-alerta-cancelar {
+  color: #6b7280 !important;
+}
+
+ion-alert button.btn-alerta-confirmar {
+  color: #15803d !important;
+  font-weight: 700 !important;
+}

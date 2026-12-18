@@ -1,0 +1,10 @@
+ion-tab-bar {
+  --background: #ffffff;
+  border-top: 1px solid var(--app-border-color);
+  height: 56px;
+}
+
+ion-tab-button {
+  --color: #6b7280;
+  --color-selected: #dc2626;
+}

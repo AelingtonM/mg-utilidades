@@ -1,0 +1,222 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Histórico</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (fechamentos.length === 0) {
+    <div class="estado-vazio">
+      <ion-icon name="receipt-outline"></ion-icon>
+      <h2>Nenhum pagamento fechado</h2>
+      <p>
+        Quando você fechar o pagamento de um funcionário, o comprovante ficará
+        salvo aqui.
+      </p>
+    </div>
+  } @else {
+    <div class="barra-filtro">
+      <ion-select
+        label="Funcionário"
+        labelPlacement="stacked"
+        interface="action-sheet"
+        cancelText="Cancelar"
+        [(ngModel)]="filtroFuncionario"
+      >
+        <ion-select-option value="todos">Todos os funcionários</ion-select-option>
+        @for (nome of nomesFuncionarios; track nome) {
+          <ion-select-option [value]="nome">{{ nome }}</ion-select-option>
+        }
+      </ion-select>
+    </div>
+
+    @if (fechamentosFiltrados.length === 0) {
+      <div class="estado-vazio">
+        <ion-icon name="receipt-outline"></ion-icon>
+        <h2>Nenhum comprovante encontrado</h2>
+        <p>Não há pagamentos fechados para o filtro selecionado.</p>
+        <ion-button fill="outline" size="small" (click)="limparFiltro()">
+          Mostrar todos
+        </ion-button>
+      </div>
+    } @else {
+      <ion-list lines="none" class="lista-historico">
+        @for (item of fechamentosFiltrados; track item.id) {
+          <div class="card-fechamento">
+            <ion-item button detail="false" (click)="abrirComprovante(item)">
+              <ion-icon
+                slot="start"
+                name="receipt-outline"
+                color="danger"
+              ></ion-icon>
+
+              <ion-label>
+                <h2>{{ item.funcionario_nome }}</h2>
+
+                @if (item.funcionario_funcao) {
+                  <p class="funcao">{{ item.funcionario_funcao }}</p>
+                }
+
+                <p class="data">{{ formatarDataHora(item.data_fechamento) }}</p>
+
+                @if (resumoPeriodo(item)) {
+                  <div class="tags-resumo">
+                    <span class="tag-resumo">{{ resumoPeriodo(item) }}</span>
+                  </div>
+                }
+              </ion-label>
+
+              <ion-note
+                slot="end"
+                class="valor-liquido"
+                [class.negativo]="item.valor_liquido < 0"
+              >
+                {{ formatarMoeda(item.valor_liquido) }}
+              </ion-note>
+            </ion-item>
+          </div>
+        }
+      </ion-list>
+    }
+  }
+
+  <ion-modal [isOpen]="modalAberto" (didDismiss)="fecharComprovante()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Comprovante</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="fecharComprovante()">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        @if (selecionado) {
+          <div class="card-comprovante">
+            <div class="topo-comprovante">
+              <div>
+                <h2>{{ selecionado.funcionario_nome }}</h2>
+                @if (selecionado.funcionario_funcao) {
+                  <p class="funcao">{{ selecionado.funcionario_funcao }}</p>
+                }
+                <p class="data">
+                  {{ formatarDataHora(selecionado.data_fechamento) }}
+                </p>
+              </div>
+              <div class="bloco-liquido">
+                <span class="rotulo">Líquido pago</span>
+                <strong
+                  class="valor-destaque"
+                  [class.negativo]="selecionado.valor_liquido < 0"
+                >
+                  {{ formatarMoeda(selecionado.valor_liquido) }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="linha-metricas">
+              <div class="metrica">
+                <span>Bruto</span>
+                <strong>{{ formatarMoeda(selecionado.valor_bruto) }}</strong>
+              </div>
+              <div class="metrica">
+                <span>Vales</span>
+                <strong class="texto-vermelho">
+                  -{{ formatarMoeda(selecionado.total_vales) }}
+                </strong>
+              </div>
+              @if (selecionado.total_dias > 0) {
+                <div class="metrica">
+                  <span>Diárias</span>
+                  <strong>{{ formatarDias(selecionado.total_dias) }}</strong>
+                </div>
+              }
+              @if (selecionado.total_minutos > 0) {
+                <div class="metrica">
+                  <span>Horas</span>
+                  <strong>{{ formatarHoras(selecionado.total_minutos) }}</strong>
+                </div>
+              }
+            </div>
+
+            @if (selecionado.observacao) {
+              <p class="observacao">
+                <strong>Obs.:</strong> {{ selecionado.observacao }}
+              </p>
+            }
+          </div>
+
+          <ion-button
+            expand="block"
+            color="primary"
+            class="btn-copiar"
+            (click)="copiarResumo()"
+          >
+            <ion-icon slot="start" name="copy-outline"></ion-icon>
+            Copiar resumo para WhatsApp
+          </ion-button>
+
+          @if (lancamentosComprovante.length > 0) {
+            <div class="secao">
+              <h3>Trabalhos incluídos</h3>
+              <ion-list lines="full" class="lista-card">
+                @for (item of lancamentosComprovante; track item.id) {
+                  <ion-item>
+                    <ion-icon
+                      slot="start"
+                      [name]="
+                        item.tipo === 'diaria'
+                          ? 'calendar-outline'
+                          : 'time-outline'
+                      "
+                      color="primary"
+                    ></ion-icon>
+                    <ion-label>
+                      <h2>{{ descricaoLancamento(item) }}</h2>
+                      <p>
+                        {{ formatarDataISO(item.data) }}
+                        @if (item.observacao) {
+                          • {{ item.observacao }}
+                        }
+                      </p>
+                    </ion-label>
+                    <ion-note slot="end" class="valor-item">
+                      {{ formatarMoeda(item.valor_total) }}
+                    </ion-note>
+                  </ion-item>
+                }
+              </ion-list>
+            </div>
+          }
+
+          @if (valesComprovante.length > 0) {
+            <div class="secao">
+              <h3>Vales descontados</h3>
+              <ion-list lines="full" class="lista-card">
+                @for (vale of valesComprovante; track vale.id) {
+                  <ion-item>
+                    <ion-icon
+                      slot="start"
+                      name="cash-outline"
+                      color="danger"
+                    ></ion-icon>
+                    <ion-label>
+                      <h2>{{ vale.descricao }}</h2>
+                      <p>{{ formatarDataISO(vale.data) }}</p>
+                    </ion-label>
+                    <ion-note slot="end" class="valor-item texto-vermelho">
+                      -{{ formatarMoeda(vale.valor) }}
+                    </ion-note>
+                  </ion-item>
+                }
+              </ion-list>
+            </div>
+          }
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

@@ -1,0 +1,196 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Funcionários</ion-title>
+    <ion-buttons slot="end">
+      <ion-button color="primary" (click)="abrirModalNovo()">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (resumos.length === 0) {
+    <div class="estado-vazio">
+      <ion-icon name="person-outline"></ion-icon>
+      <h2>Nenhum funcionário cadastrado</h2>
+      <p>Cadastre sua equipe definindo valor por diária, por hora ou ambos.</p>
+      <ion-button color="primary" (click)="abrirModalNovo()">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Novo funcionário
+      </ion-button>
+    </div>
+  } @else {
+    <div class="barra-filtro-func">
+      <ion-input
+        placeholder="Buscar por nome ou função..."
+        [(ngModel)]="busca"
+        [clearInput]="true"
+      ></ion-input>
+
+      <ion-select
+        label="Situação"
+        labelPlacement="stacked"
+        interface="action-sheet"
+        cancelText="Cancelar"
+        [(ngModel)]="filtroStatus"
+      >
+        <ion-select-option value="todos">Todos</ion-select-option>
+        <ion-select-option value="pendentes">Com pendências</ion-select-option>
+        <ion-select-option value="zerados">Sem pendências</ion-select-option>
+      </ion-select>
+    </div>
+
+    @if (resumosFiltrados.length === 0) {
+      <div class="estado-vazio">
+        <ion-icon name="person-outline"></ion-icon>
+        <h2>Nenhum funcionário encontrado</h2>
+        <p>Tente limpar a busca ou mudar a situação selecionada.</p>
+        <ion-button fill="outline" size="small" (click)="limparFiltros()">
+          Limpar filtros
+        </ion-button>
+      </div>
+    } @else {
+      <ion-list lines="none" class="lista-funcionarios">
+        @for (item of resumosFiltrados; track item.funcionario.id) {
+          <div class="card-funcionario">
+            <ion-item button detail="false" (click)="abrirDetalhes(item.funcionario)">
+              <ion-label>
+                <h2>{{ item.funcionario.nome }}</h2>
+
+                @if (item.funcionario.funcao) {
+                  <p class="funcao">{{ item.funcionario.funcao }}</p>
+                }
+
+                <div class="faixa-valor">
+                  <span>{{ resumoValores(item.funcionario) }}</span>
+                </div>
+
+                <div
+                  class="faixa-aberto"
+                  [class.sem-pendencia]="!temPendenciaAberta(item)"
+                >
+                  <span>{{ resumoAberto(item) }}</span>
+                </div>
+              </ion-label>
+
+              <ion-note
+                slot="end"
+                class="saldo"
+                [class.negativo]="item.valor_liquido_aberto < 0"
+              >
+                {{ formatarMoeda(item.valor_liquido_aberto) }}
+              </ion-note>
+            </ion-item>
+
+            <div class="acoes-card">
+              <ion-button
+                fill="clear"
+                size="small"
+                color="medium"
+                (click)="abrirModalEditar(item.funcionario, $event)"
+              >
+                <ion-icon slot="start" name="create-outline"></ion-icon>
+                Editar
+              </ion-button>
+
+              <ion-button
+                fill="clear"
+                size="small"
+                color="danger"
+                (click)="confirmarExclusao(item.funcionario, $event)"
+              >
+                <ion-icon slot="start" name="trash-outline"></ion-icon>
+                Excluir
+              </ion-button>
+            </div>
+          </div>
+        }
+      </ion-list>
+    }
+  }
+
+  <ion-modal [isOpen]="modalAberto" (didDismiss)="fecharModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>
+            {{ editandoId ? 'Editar funcionário' : 'Novo funcionário' }}
+          </ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="fecharModal()">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <form (ngSubmit)="salvar()">
+          <ion-list lines="full" class="form-lista">
+            <ion-item>
+              <ion-input
+                label="Nome *"
+                labelPlacement="stacked"
+                placeholder="Ex.: Carlos Silva"
+                name="nome"
+                maxlength="100"
+                [(ngModel)]="nome"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-input
+                label="Função"
+                labelPlacement="stacked"
+                placeholder="Ex.: Repositor, Caixa, Vendedor"
+                name="funcao"
+                maxlength="80"
+                [(ngModel)]="funcao"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-input
+                label="Valor da diária (R$)"
+                labelPlacement="stacked"
+                placeholder="Opcional — ex.: 120,00"
+                type="text"
+                inputmode="decimal"
+                name="valorDiaria"
+                maxlength="12"
+                [(ngModel)]="valorDiaria"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-input
+                label="Valor da hora (R$)"
+                labelPlacement="stacked"
+                placeholder="Opcional — ex.: 15,00"
+                type="text"
+                inputmode="decimal"
+                name="valorHora"
+                maxlength="12"
+                [(ngModel)]="valorHora"
+              ></ion-input>
+            </ion-item>
+          </ion-list>
+
+          <p class="dica-form">
+            Preencha apenas a diária, apenas a hora, ou os dois valores.
+          </p>
+
+          <ion-button
+            expand="block"
+            type="submit"
+            color="primary"
+            [disabled]="salvando"
+          >
+            {{ salvando ? 'Salvando...' : 'Salvar' }}
+          </ion-button>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

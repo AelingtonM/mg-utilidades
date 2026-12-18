@@ -1,0 +1,146 @@
+.barra-filtro-func {
+  background: #ffffff;
+  border: 1px solid var(--app-border-color);
+  border-radius: 12px;
+  padding: 6px 14px 10px;
+  margin-bottom: 12px;
+
+  ion-input {
+    --color: #1f2022;
+    --placeholder-color: #6b7280;
+    font-size: 14px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 4px;
+  }
+
+  ion-select {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2022;
+  }
+}
+
+.estado-vazio {
+  text-align: center;
+  padding: 48px 16px;
+
+  ion-icon {
+    font-size: 48px;
+    color: #9ca3af;
+  }
+
+  h2 {
+    margin: 12px 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2022;
+  }
+
+  p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: #6b7280;
+  }
+}
+
+.lista-funcionarios {
+  background: transparent;
+  padding: 0;
+}
+
+.card-funcionario {
+  background: #ffffff;
+  border: 1px solid var(--app-border-color);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+
+  ion-item {
+    --background: #ffffff;
+    --padding-top: 10px;
+    --padding-bottom: 10px;
+  }
+
+  h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2022;
+    margin-bottom: 2px;
+  }
+
+  .funcao {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0212f4;
+    margin: 0 0 8px;
+  }
+
+  .faixa-valor {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px 10px;
+    margin-bottom: 6px;
+
+    span {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+  }
+
+  .faixa-aberto {
+    display: inline-block;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 5px 10px;
+
+    span {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+
+    &.sem-pendencia {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+
+      span {
+        font-weight: 500;
+        color: #64748b;
+      }
+    }
+  }
+
+  .saldo {
+    font-size: 15px;
+    font-weight: 700;
+    color: #15803d;
+
+    &.negativo {
+      color: #dc2626;
+    }
+  }
+}
+
+.acoes-card {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 2px 8px;
+  border-top: 1px solid #f3f4f6;
+  background: #fafafa;
+}
+
+.form-lista {
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.dica-form {
+  font-size: 12px;
+  color: #6b7280;
+  margin: 8px 4px 20px;
+}

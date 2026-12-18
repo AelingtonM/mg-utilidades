@@ -1,0 +1,160 @@
+.card-resumo {
+  background: #ffffff;
+  border: 1px solid var(--app-border-color);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.topo-resumo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2022;
+  }
+
+  .funcao {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+  }
+}
+
+.bloco-liquido {
+  text-align: right;
+
+  .rotulo {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #6b7280;
+    letter-spacing: 0.4px;
+  }
+
+  .valor-liquido {
+    font-size: 20px;
+    color: #15803d;
+
+    &.negativo {
+      color: #dc2626;
+    }
+  }
+}
+
+.linha-metricas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 12px;
+
+  .metrica {
+    span {
+      display: block;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    strong {
+      font-size: 14px;
+      color: #1f2022;
+    }
+  }
+}
+
+.texto-vermelho {
+  color: #dc2626 !important;
+}
+
+.acoes-rapidas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.secao {
+  margin-bottom: 20px;
+
+  h3 {
+    margin: 0 0 8px 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #374151;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+}
+
+.vazio-secao {
+  background: #ffffff;
+  border: 1px dashed var(--app-border-color);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.lista-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--app-border-color);
+  padding: 0;
+
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2022;
+  }
+
+  p {
+    font-size: 12px;
+    color: #6b7280;
+  }
+}
+
+.valor-item {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2022;
+}
+
+.btn-fechar {
+  margin: 8px 0 24px;
+  font-weight: 600;
+}
+
+.seletor-tipo {
+  margin-bottom: 14px;
+}
+
+.atalhos-dias {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 12px;
+  background: #ffffff;
+}
+
+.btn-salvar {
+  margin-top: 16px;
+}
+
+.btn-vale {
+  --background: #1d4ed8;
+  --background-activated: #1e293b;
+  --color: #ffffff;
+  font-weight: 600;
+}

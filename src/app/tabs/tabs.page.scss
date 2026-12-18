@@ -1,1 +1,29 @@
+.boas-vindas {
+  text-align: center;
+  padding: 24px 0 16px;
 
+  .logo-marca {
+    width: 88px;
+    height: 88px;
+    border-radius: 18px;
+    object-fit: cover;
+  }
+
+  h1 {
+    margin: 12px 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1f2022;
+  }
+
+  p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+  }
+}
+
+ion-card {
+  margin: 12px 0;
+  border-radius: 12px;
+}

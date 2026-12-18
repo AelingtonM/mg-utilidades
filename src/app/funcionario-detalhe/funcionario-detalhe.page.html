@@ -1,0 +1,355 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/funcionarios" text="Voltar"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ resumo?.funcionario?.nome || 'Ficha' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (resumo) {
+    <div class="card-resumo">
+      <div class="topo-resumo">
+        <div>
+          <h2>{{ resumo.funcionario.nome }}</h2>
+          @if (resumo.funcionario.funcao) {
+            <p class="funcao">{{ resumo.funcionario.funcao }}</p>
+          }
+        </div>
+        <div class="bloco-liquido">
+          <span class="rotulo">A receber</span>
+          <strong
+            class="valor-liquido"
+            [class.negativo]="resumo.valor_liquido_aberto < 0"
+          >
+            {{ formatarMoeda(resumo.valor_liquido_aberto) }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="linha-metricas">
+        <div class="metrica">
+          <span>Bruto</span>
+          <strong>{{ formatarMoeda(resumo.valor_bruto_aberto) }}</strong>
+        </div>
+        <div class="metrica">
+          <span>Vales</span>
+          <strong class="texto-vermelho">
+            -{{ formatarMoeda(resumo.total_vales_abertos) }}
+          </strong>
+        </div>
+        @if (resumo.total_dias_abertos > 0) {
+          <div class="metrica">
+            <span>Diárias</span>
+            <strong>{{ formatarDias(resumo.total_dias_abertos) }}</strong>
+          </div>
+        }
+        @if (resumo.total_minutos_abertos > 0) {
+          <div class="metrica">
+            <span>Horas</span>
+            <strong>{{ formatarHoras(resumo.total_minutos_abertos) }}</strong>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="acoes-rapidas">
+      <ion-button expand="block" color="primary" (click)="abrirModalTrabalho()">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Lançar trabalho
+      </ion-button>
+
+      <ion-button
+        expand="block"
+        class="btn-vale"
+        (click)="abrirModalVale()"
+      >
+        <ion-icon slot="start" name="cash-outline"></ion-icon>
+        Lançar vale
+      </ion-button>
+    </div>
+
+    <div class="secao">
+      <h3>Trabalhos em aberto</h3>
+
+      @if (lancamentos.length === 0) {
+        <p class="vazio-secao">Nenhuma diária ou hora lançada.</p>
+      } @else {
+        <ion-list lines="full" class="lista-card">
+          @for (item of lancamentos; track item.id) {
+            <ion-item>
+              <ion-icon
+                slot="start"
+                [name]="item.tipo === 'diaria' ? 'calendar-outline' : 'time-outline'"
+                color="primary"
+              ></ion-icon>
+
+              <ion-label>
+                <h2>{{ descricaoLancamento(item) }}</h2>
+                <p>
+                  {{ formatarData(item.data) }}
+                  @if (item.observacao) {
+                    • {{ item.observacao }}
+                  }
+                </p>
+              </ion-label>
+
+              <ion-note slot="end" class="valor-item">
+                {{ formatarMoeda(item.valor_total) }}
+              </ion-note>
+
+              <ion-button
+                slot="end"
+                fill="clear"
+                color="danger"
+                (click)="confirmarExcluirLancamento(item)"
+              >
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </div>
+
+    <div class="secao">
+      <h3>Vales em aberto</h3>
+
+      @if (vales.length === 0) {
+        <p class="vazio-secao">Nenhum vale registrado.</p>
+      } @else {
+        <ion-list lines="full" class="lista-card">
+          @for (vale of vales; track vale.id) {
+            <ion-item>
+              <ion-icon slot="start" name="cash-outline" color="danger"></ion-icon>
+
+              <ion-label>
+                <h2>{{ vale.descricao }}</h2>
+                <p>{{ formatarData(vale.data) }}</p>
+              </ion-label>
+
+              <ion-note slot="end" class="valor-item texto-vermelho">
+                -{{ formatarMoeda(vale.valor) }}
+              </ion-note>
+
+              <ion-button
+                slot="end"
+                fill="clear"
+                color="danger"
+                (click)="confirmarExcluirVale(vale)"
+              >
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </div>
+
+    @if (temPendencias) {
+      <ion-button
+        expand="block"
+        color="success"
+        class="btn-fechar"
+        [disabled]="salvando"
+        (click)="confirmarFechamento()"
+      >
+        <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+        Fechar pagamento
+      </ion-button>
+    }
+  }
+
+  <ion-modal [isOpen]="modalTrabalhoAberto" (didDismiss)="fecharModalTrabalho()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Lançar trabalho</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="fecharModalTrabalho()">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <form (ngSubmit)="salvarTrabalho()">
+          @if (permiteDiaria && permiteHora) {
+            <ion-segment
+              [(ngModel)]="tipoTrabalho"
+              name="tipoTrabalho"
+              class="seletor-tipo"
+            >
+              <ion-segment-button value="diaria">
+                <ion-label>Diária</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="hora">
+                <ion-label>Horas</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+          }
+
+          <ion-list lines="full" class="lista-card">
+            <ion-item>
+              <ion-input
+                label="Data *"
+                labelPlacement="stacked"
+                type="date"
+                name="dataTrabalho"
+                [(ngModel)]="dataTrabalho"
+              ></ion-input>
+            </ion-item>
+
+            @if (tipoTrabalho === 'diaria') {
+              <ion-item>
+                <ion-input
+                  label="Quantidade de dias *"
+                  labelPlacement="stacked"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="Ex.: 1 ou 0,5"
+                  name="dias"
+                  maxlength="6"
+                  [(ngModel)]="dias"
+                ></ion-input>
+              </ion-item>
+
+              <div class="atalhos-dias">
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  type="button"
+                  (click)="definirDias('0.5')"
+                >
+                  Meia (0,5)
+                </ion-button>
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  type="button"
+                  (click)="definirDias('1')"
+                >
+                  1 dia
+                </ion-button>
+              </div>
+            } @else {
+              <ion-item>
+                <ion-input
+                  label="Horas *"
+                  labelPlacement="stacked"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="Ex.: 4"
+                  name="horas"
+                  maxlength="2"
+                  [(ngModel)]="horas"
+                ></ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-input
+                  label="Minutos (0 a 59)"
+                  labelPlacement="stacked"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="Ex.: 30"
+                  name="minutos"
+                  maxlength="2"
+                  [(ngModel)]="minutos"
+                ></ion-input>
+              </ion-item>
+            }
+
+            <ion-item>
+              <ion-input
+                label="Observação"
+                labelPlacement="stacked"
+                placeholder="Opcional — ex.: Sábado, Hora extra"
+                name="obsTrabalho"
+                maxlength="150"
+                [(ngModel)]="obsTrabalho"
+              ></ion-input>
+            </ion-item>
+          </ion-list>
+
+          <ion-button
+            expand="block"
+            type="submit"
+            color="primary"
+            class="btn-salvar"
+            [disabled]="salvando"
+          >
+            {{ salvando ? 'Salvando...' : 'Salvar lançamento' }}
+          </ion-button>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal [isOpen]="modalValeAberto" (didDismiss)="fecharModalVale()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Lançar vale</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="fecharModalVale()">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <form (ngSubmit)="salvarVale()">
+          <ion-list lines="full" class="lista-card">
+            <ion-item>
+              <ion-input
+                label="Data *"
+                labelPlacement="stacked"
+                type="date"
+                name="dataVale"
+                [(ngModel)]="dataVale"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-input
+                label="Valor do vale (R$) *"
+                labelPlacement="stacked"
+                type="text"
+                inputmode="decimal"
+                placeholder="Ex.: 50,00"
+                name="valorVale"
+                maxlength="12"
+                [(ngModel)]="valorVale"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-input
+                label="Descrição"
+                labelPlacement="stacked"
+                placeholder="Ex.: Adiantamento, Almoço, Pix"
+                name="descricaoVale"
+                maxlength="120"
+                [(ngModel)]="descricaoVale"
+              ></ion-input>
+            </ion-item>
+          </ion-list>
+
+          <ion-button
+            expand="block"
+            type="submit"
+            color="primary"
+            class="btn-salvar"
+            [disabled]="salvando"
+          >
+            {{ salvando ? 'Salvando...' : 'Salvar vale' }}
+          </ion-button>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>
